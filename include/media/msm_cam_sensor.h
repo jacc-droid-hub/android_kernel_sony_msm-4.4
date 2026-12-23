@@ -127,9 +127,11 @@ struct msm_eeprom_cfg_data32 {
 };
 
 struct msm_camera_i2c_seq_reg_setting32 {
+#ifndef CONFIG_MSMB_CAMERA_GANGES
 /* extension begin */
 	uint16_t slave_addr;
 /* extension end */
+#endif
 	compat_uptr_t reg_setting;
 	uint16_t size;
 	enum msm_camera_i2c_reg_addr_type addr_type;

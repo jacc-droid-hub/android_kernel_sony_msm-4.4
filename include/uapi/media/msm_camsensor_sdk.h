@@ -386,9 +386,11 @@ struct msm_camera_i2c_seq_reg_array {
 };
 
 struct msm_camera_i2c_seq_reg_setting {
+#ifndef CONFIG_MSMB_CAMERA_GANGES
 /* extension begin */
 	unsigned short slave_addr;
 /* extension end */
+#endif
 	struct msm_camera_i2c_seq_reg_array *reg_setting;
 	unsigned short size;
 	enum msm_camera_i2c_reg_addr_type addr_type;

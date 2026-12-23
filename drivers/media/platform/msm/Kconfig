@@ -36,6 +36,15 @@ config MSMB_CAMERA_DEBUG
 	  Enable printk() debug for msm camera 2.0
 
 if MSMB_CAMERA
+config MSMB_CAMERA_GANGES
+	bool "Use the Ganges (sdm630/sdm660) camera driver and interface"
+	depends on MSMB_CAMERA
+	default y if ARCH_SONY_GANGES
+	---help---
+	  Build camera_v2-ganges instead of camera_v2, and use the matching
+	  structures towards userspace. The camera blobs of a device only
+	  work with the variant they were built for.
+
 source "drivers/media/platform/msm/camera_v2/Kconfig"
 endif # MSMB_CAMERA
 

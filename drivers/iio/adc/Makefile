@@ -29,7 +29,11 @@ obj-$(CONFIG_MEN_Z188_ADC) += men_z188_adc.o
 obj-$(CONFIG_NAU7802) += nau7802.o
 obj-$(CONFIG_QCOM_SPMI_IADC) += qcom-spmi-iadc.o
 obj-$(CONFIG_QCOM_SPMI_VADC) += qcom-spmi-vadc.o
+ifeq ($(CONFIG_ARCH_SONY_GANGES),y)
+obj-$(CONFIG_QCOM_RRADC) += qcom-rradc-ganges.o
+else
 obj-$(CONFIG_QCOM_RRADC) += qcom-rradc.o
+endif
 obj-$(CONFIG_QCOM_TADC) += qcom-tadc.o
 obj-$(CONFIG_ROCKCHIP_SARADC) += rockchip_saradc.o
 obj-$(CONFIG_TI_ADC081C) += ti-adc081c.o

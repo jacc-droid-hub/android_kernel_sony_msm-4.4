@@ -33,10 +33,11 @@ ccflags-y += -Idrivers/media/platform/msm/ais/common
 ccflags-y += -Idrivers/media/platform/msm/ais/sensor/io
 ccflags-y += -Idrivers/media/platform/msm/ais/sensor/cci
 else
-ccflags-y += -Idrivers/media/platform/msm/camera_v2
-ccflags-y += -Idrivers/media/platform/msm/camera_v2/common
-ccflags-y += -Idrivers/media/platform/msm/camera_v2/sensor/io
-ccflags-y += -Idrivers/media/platform/msm/camera_v2/sensor/cci
+camera-v2-dir := drivers/media/platform/msm/camera_v2$(if $(CONFIG_MSMB_CAMERA_GANGES),-ganges)
+ccflags-y += -I$(camera-v2-dir)
+ccflags-y += -I$(camera-v2-dir)/common
+ccflags-y += -I$(camera-v2-dir)/sensor/io
+ccflags-y += -I$(camera-v2-dir)/sensor/cci
 endif
 obj-$(CONFIG_VIDEO_ADV7481) += adv7481.o
 obj-$(CONFIG_VIDEO_TVTUNER) += tvtuner.o

@@ -33,7 +33,7 @@ DEFINE_MUTEX(pm_mutex);
 /*
  * Enable/Disable suspend back off logic attribute
  */
-static bool sbo_enabled = true;
+static bool sbo_enabled = !IS_ENABLED(CONFIG_ARCH_SONY_GANGES);
 
 /*
  * For how many percent an alive time is decayed
