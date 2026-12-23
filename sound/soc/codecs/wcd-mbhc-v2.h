@@ -27,7 +27,11 @@
 #define WCD_MBHC_DEF_BUTTONS 8
 #define WCD_MBHC_KEYCODE_NUM 8
 #define WCD_MBHC_USLEEP_RANGE_MARGIN_US 100
+#ifdef CONFIG_ARCH_SONY_GANGES
+#define WCD_MBHC_THR_HS_MICB_MV  2700
+#else
 #define WCD_MBHC_THR_HS_MICB_MV  2750
+#endif
 /* z value defined in Ohms */
 #define WCD_MONO_HS_MIN_THR	2
 #define WCD_MBHC_STRINGIFY(s)  __stringify(s)

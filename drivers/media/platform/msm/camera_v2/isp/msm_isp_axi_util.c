@@ -1780,6 +1780,7 @@ static int msm_isp_update_deliver_count(struct vfe_device *vfe_dev,
 		}
 		stream_info->sw_ping_pong_bit ^= 1;
 
+#ifdef CONFIG_ARCH_SONY_GANGES
 		if (stream_info->undelivered_request_cnt == 0) {
 			stream_info->activated_framedrop_period =
 				MSM_VFE_STREAM_STOP_PERIOD;
@@ -1789,6 +1790,7 @@ static int msm_isp_update_deliver_count(struct vfe_device *vfe_dev,
 				__func__, stream_info->undelivered_request_cnt, stream_info->stream_id);
 			msm_isp_cfg_framedrop_reg(stream_info);
 		}
+#endif
 	}
 done:
 	return rc;

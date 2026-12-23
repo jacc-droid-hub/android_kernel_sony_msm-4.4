@@ -17,6 +17,8 @@
 #ifndef __SECURITY_STATUS_H
 #define __SECURITY_STATUS_H
 
+#include <linux/errno.h>
+
 #define SECURITY_ON 1
 #define SECURITY_OFF 0
 
@@ -25,7 +27,7 @@ int get_security_status(int *status);
 #else
 static inline int get_security_status(int *status)
 {
-	return -ENOTSUP;
+	return -ENOTSUPP;
 }
 #endif /* CONFIG_SECURITY_STATUS */
 #endif /* __SECURITY_STATUS_H */

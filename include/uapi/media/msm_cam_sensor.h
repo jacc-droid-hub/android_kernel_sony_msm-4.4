@@ -475,7 +475,9 @@ struct msm_actuator_params_t {
 	struct msm_actuator_reg_params_t *reg_tbl_params;
 	struct reg_settings_t *init_settings;
 	struct park_lens_data_t park_lens;
+#ifdef CONFIG_ARCH_SONY_GANGES
 	struct msm_actuator_board_info board_info;
+#endif
 };
 
 struct msm_actuator_set_info_t {

@@ -63,7 +63,9 @@
 #define MDP_PP_AD_BL_LINEAR_INV	0x1
 
 /* Enables Sonys feature Early Unblank for quick wakeup */
+#ifdef CONFIG_FB_MSM_MDSS_SPECIFIC_PANEL
 #define SOMC_FEATURE_EARLY_UNBLANK
+#endif
 
 #ifdef SOMC_FEATURE_EARLY_UNBLANK
 #include <linux/workqueue.h>

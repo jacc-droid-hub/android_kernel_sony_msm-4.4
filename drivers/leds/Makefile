@@ -66,7 +66,11 @@ else
 obj-$(CONFIG_LEDS_QPNP)			+= leds-qpnp.o
 endif
 obj-$(CONFIG_LEDS_QPNP_FLASH)		+= leds-qpnp-flash.o leds-qpnp-flash-common.o
+ifeq ($(CONFIG_ARCH_SONY_GANGES),y)
+obj-$(CONFIG_LEDS_QPNP_FLASH_V2)	+= leds-qpnp-flash-v2-ganges.o leds-qpnp-flash-common.o
+else
 obj-$(CONFIG_LEDS_QPNP_FLASH_V2)	+= leds-qpnp-flash-v2.o leds-qpnp-flash-common.o
+endif
 ifeq ($(CONFIG_ARCH_SONY_GANGES),y)
 obj-$(CONFIG_LEDS_QPNP_WLED)		+= leds-qpnp-wled-ganges.o
 else

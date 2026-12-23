@@ -219,7 +219,9 @@ static void add_verity_block_tag(unsigned long long blk)
 
 	count = snprintf(verity_blk, sizeof(verity_blk), "0x%llx", blk);
 
+#ifdef CONFIG_RAMDUMP_TAGS
 	rdtags_add_tag("rdtag_verity_block_nr", verity_blk, count);
+#endif
 }
 
 /*
