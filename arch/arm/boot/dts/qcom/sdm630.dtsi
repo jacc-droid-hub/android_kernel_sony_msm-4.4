@@ -54,7 +54,8 @@
 			qcom,limits-info = <&mitigation_profile0>;
 			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			qcom,ea = <&ea0>;
-			efficiency = <1126>;
+			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
 			next-level-cache = <&L2_1>;
 			L2_1: l2-cache {
 				compatible = "arm,arch-cache";
@@ -83,7 +84,8 @@
 			qcom,limits-info = <&mitigation_profile1>;
 			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			qcom,ea = <&ea1>;
-			efficiency = <1126>;
+			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
 			next-level-cache = <&L2_1>;
 			L1_I_101: l1-icache {
 				compatible = "arm,arch-cache";
@@ -106,7 +108,8 @@
 			qcom,limits-info = <&mitigation_profile2>;
 			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			qcom,ea = <&ea2>;
-			efficiency = <1126>;
+			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
 			next-level-cache = <&L2_1>;
 			L1_I_102: l1-icache {
 				compatible = "arm,arch-cache";
@@ -129,7 +132,8 @@
 			qcom,limits-info = <&mitigation_profile3>;
 			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			qcom,ea = <&ea3>;
-			efficiency = <1126>;
+			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_1 &CLUSTER_COST_1>;
 			next-level-cache = <&L2_1>;
 			L1_I_103: l1-icache {
 				compatible = "arm,arch-cache";
@@ -153,6 +157,7 @@
 			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			qcom,ea = <&ea4>;
 			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_0 &CLUSTER_COST_0>;
 			next-level-cache = <&L2_0>;
 			L2_0: l2-cache {
 				compatible = "arm,arch-cache";
@@ -182,6 +187,7 @@
 			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			qcom,ea = <&ea5>;
 			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_0 &CLUSTER_COST_0>;
 			next-level-cache = <&L2_0>;
 			L1_I_1: l1-icache {
 				compatible = "arm,arch-cache";
@@ -205,6 +211,7 @@
 			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			qcom,ea = <&ea6>;
 			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_0 &CLUSTER_COST_0>;
 			next-level-cache = <&L2_0>;
 			L1_I_2: l1-icache {
 				compatible = "arm,arch-cache";
@@ -228,6 +235,7 @@
 			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			qcom,ea = <&ea7>;
 			efficiency = <1024>;
+			sched-energy-costs = <&CPU_COST_0 &CLUSTER_COST_0>;
 			next-level-cache = <&L2_0>;
 			L1_I_3: l1-icache {
 				compatible = "arm,arch-cache";
@@ -279,6 +287,78 @@
 				};
 			};
 		};
+
+		/*
+		 * The per-frequency totals are jmpfbmx's freqbench results from
+		 * an Xperia XA2 Plus (LineageOS 4.19 kernel, 6b4aed968ff5),
+		 * split into core and cluster and scaled to mW with fuel gauge
+		 * measurements on an Xperia XA2, which agree within 13 %.
+		 * Both clusters do the same work per MHz, so capacity is the
+		 * frequency alone. CPU_COST_0 is CPU4-7 (up to 1.84 GHz),
+		 * CPU_COST_1 is CPU0-3 (up to 2.21 GHz).
+		 */
+		energy-costs {
+			CPU_COST_0: core-cost0 {
+				busy-cost-data = <
+					285 48
+					410 66
+					508 89
+					641 136
+					712 165
+					801 192
+					855 216
+				>;
+				idle-cost-data = <
+					4 4 0 0
+				>;
+			};
+			CPU_COST_1: core-cost1 {
+				busy-cost-data = <
+					365 55
+					516 83
+					623 116
+					703 153
+					775 165
+					873 205
+					935 218
+					997 261
+					1024 273
+				>;
+				idle-cost-data = <
+					5 5 0 0
+				>;
+			};
+			CLUSTER_COST_0: cluster-cost0 {
+				busy-cost-data = <
+					285 30
+					410 40
+					508 50
+					641 70
+					712 90
+					801 210
+					855 240
+				>;
+				idle-cost-data = <
+					5 5 5 0
+				>;
+			};
+			CLUSTER_COST_1: cluster-cost1 {
+				busy-cost-data = <
+					365 35
+					516 50
+					623 65
+					703 80
+					775 95
+					873 140
+					935 240
+					997 300
+					1024 320
+				>;
+				idle-cost-data = <
+					6 6 6 0
+				>;
+			};
+		};
 	};
 
 	clocks {
@@ -309,7 +389,7 @@
 					dev = "/dev/block/platform/soc/c0c4000.sdhci/by-name/vendor";
 					type = "ext4";
 					mnt_flags = "ro,barrier=1,discard";
-					fsmgr_flags = "wait,slotselect,verify";
+					fsmgr_flags = "wait,slotselect";
 					status = "ok";
 				};
 			};
@@ -320,6 +400,19 @@
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
+
+		debug_region: debug_region@ffb00000 {
+			compatible = "removed-dma-pool", "qcom,debug_memory";
+			no-map;
+			reg = <0 0xffb00000 0 0x100000>;
+			label = "debug_mem";
+		};
+
+		pstore_reserve_mem: pstore_reserve_mem_region_region@ffc00000 {
+			compatible = "removed-dma-pool";
+			no-map;
+			reg = <0 0xffc00000 0 0x00100000>;
+		};
 
 		wlan_msa_guard: wlan_msa_guard@85600000 {
 			compatible = "removed-dma-pool";
@@ -457,6 +550,16 @@
 		#redistributor-regions = <1>;
 		redistributor-stride = <0x0 0x20000>;
 		interrupts = <1 9 4>;
+	};
+
+	ramoops {
+		compatible = "ramoops";
+		memory-region = <&pstore_reserve_mem>;
+		record-size = <0x0 0x1000>;
+		console-size = <0x0 0x40000>;
+		ftrace-size = <0x0 0x0>;
+		pmsg-size = <0x0 0x0>;
+		ecc-size = <0x0 0x0>;
 	};
 
 	timer {
@@ -634,14 +737,10 @@
 		qcom,sensors = <12>;
 	};
 
+	/* for EGIS, ET512 used GPIO 72 for IRQ wake source */
+	/* Disable QC fingerprint sensor*/
 	qcom,qbt1000 {
-		compatible = "qcom,qbt1000";
-		clock-names = "core", "iface";
-		clocks = <&clock_gcc GCC_BLSP1_QUP3_SPI_APPS_CLK>,
-			<&clock_gcc GCC_BLSP1_AHB_CLK>;
-		clock-frequency = <15000000>;
-		qcom,ipc-gpio = <&tlmm 72 0>;
-		qcom,finger-detect-gpio = <&pm660_gpios 11 0>;
+		status = "disabled";
 	};
 
 	qcom,sensor-information {
@@ -874,7 +973,7 @@
 		reg = <0x17817000 0x1000>;
 		reg-names = "wdt-base";
 		interrupts = <0 3 0>, <0 4 0>;
-		qcom,bark-time = <11000>;
+		qcom,bark-time = <12000>;
 		qcom,pet-time = <10000>;
 		qcom,ipi-ping;
 		qcom,wakeup-enable;
@@ -1674,6 +1773,7 @@
 		qcom,xprt-linkid = <1>;
 		qcom,xprt-version = <1>;
 		qcom,fragmented-data;
+		qcom,dynamic-wakeup-source;
 	};
 
 	qcom,icnss@18800000 {
@@ -1881,6 +1981,11 @@
 		diag_dload@c8 {
 			compatible = "qcom,msm-imem-diag-dload";
 			reg = <0xc8 200>;
+		};
+
+		emergency_download_mode@fe0 {
+			compatible = "qcom,msm-imem-emergency_download_mode";
+			reg = <0xfe0 12>;
 		};
 	};
 
@@ -2307,6 +2412,17 @@
 			gpio-key,wakeup;
 			debounce-interval = <15>;
 		};
+	};
+
+	egistec {
+		compatible = "etspi,et510";
+		spi-max-frequency = <1000000>;
+		et512_vcc-supply = <&pm660l_l6>;
+		input-device-name = "et510";
+		interrupt-parent = <&tlmm>;
+		interrupts = <72 0x0>;
+		egis,reset-gpio = <&tlmm 20 0>;
+		egis,irq-gpio = <&tlmm 72 0>;
 	};
 
 	devfreq_spdm_cpu {

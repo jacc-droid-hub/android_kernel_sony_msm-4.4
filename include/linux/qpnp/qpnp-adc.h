@@ -387,6 +387,9 @@ enum qpnp_adc_channel_scaling_param {
  * %SCALE_PMI_CHG_TEMP: Conversion for PMI CHG temp
  * %SCALE_THERM_100K_PULLUP_DECI: Returns temperature in decidegC.
  *				 Uses a mapping table with 100K pullup.
+ * %SCALE_THERM_100K_PULLUP_MILLI: Returns temperature in millidegC.
+ *				 Uses a mapping table with 100K pullup.
+ * %SCALE_XOTHERM_MILLI:Return XO thermistor voltage in millidegC Centigrade.
  * %SCALE_NONE: Do not use this scaling type.
  */
 enum qpnp_adc_scale_fn_type {
@@ -404,7 +407,12 @@ enum qpnp_adc_scale_fn_type {
 	SCALE_NCP_03WF683_THERM,
 	SCALE_QRD_SKUT1_BATT_THERM,
 	SCALE_PMI_CHG_TEMP = 16,
+#ifdef CONFIG_ARCH_SONY_GANGES
+	SCALE_THERM_100K_PULLUP_MILLI,
+	SCALE_XOTHERM_MILLI,
+#else
 	SCALE_THERM_100K_PULLUP_DECI,
+#endif
 	SCALE_NONE,
 };
 
@@ -1543,6 +1551,24 @@ int32_t qpnp_adc_tdkntcg_therm(struct qpnp_vadc_chip *dev, int32_t adc_code,
 			const struct qpnp_vadc_chan_properties *chan_prop,
 			struct qpnp_vadc_result *chan_rslt);
 /**
+ * qpnp_adc_scale_tdkntcg_therm_millidegc() - Scales the pre-calibrated digital
+ *              output of an ADC to the ADC reference and compensates for the
+ *              gain and offset. Returns the temperature of the xo therm in mili
+ *              degC.
+ * @dev:        Structure device for qpnp vadc
+ * @adc_code:   pre-calibrated digital output of the ADC.
+ * @adc_prop:   adc properties of the pm8xxx adc such as bit resolution,
+ *              reference voltage.
+ * @chan_prop:  individual channel properties to compensate the i/p scaling,
+ *              slope and offset.
+ * @chan_rslt:  physical result to be stored.
+ */
+int32_t qpnp_adc_tdkntcg_therm_millidegc(struct qpnp_vadc_chip *dev,
+			int32_t adc_code,
+			const struct qpnp_adc_properties *adc_prop,
+			const struct qpnp_vadc_chan_properties *chan_prop,
+			struct qpnp_vadc_result *chan_rslt);
+/**
  * qpnp_adc_scale_therm_pu1() - Scales the pre-calibrated digital output
  *		of an ADC to the ADC reference and compensates for the
  *		gain and offset. Returns the temperature of the therm in degC.
@@ -1594,6 +1620,26 @@ int32_t qpnp_adc_scale_therm_pu2(struct qpnp_vadc_chip *dev, int32_t adc_code,
  * @chan_rslt:	physical result to be stored.
  */
 int32_t qpnp_adc_scale_therm_pu2_decidegc(struct qpnp_vadc_chip *dev,
+			int32_t adc_code,
+			const struct qpnp_adc_properties *adc_prop,
+			const struct qpnp_vadc_chan_properties *chan_prop,
+			struct qpnp_vadc_result *chan_rslt);
+/**
+ * qpnp_adc_scale_therm_pu2_millidegc() - Scales the pre-calibrated digital
+ *		output of an ADC to the ADC reference and compensates for the
+ *		gain and offset.
+ *		Returns the temperature of the therm in millidegC.
+ *		It uses a mapping table computed for a 100K pull-up.
+ *		Pull-up2 is an internal pull-up on the AMUX of 100K.
+ * @dev:	Structure device for qpnp vadc
+ * @adc_code:	pre-calibrated digital output of the ADC.
+ * @adc_prop:	adc properties of the pm8xxx adc such as bit resolution,
+ *		reference voltage.
+ * @chan_prop:	individual channel properties to compensate the i/p scaling,
+ *		slope and offset.
+ * @chan_rslt:	physical result to be stored.
+ */
+int32_t qpnp_adc_scale_therm_pu2_millidegc(struct qpnp_vadc_chip *dev,
 			int32_t adc_code,
 			const struct qpnp_adc_properties *adc_prop,
 			const struct qpnp_vadc_chan_properties *chan_prop,
@@ -1763,6 +1809,31 @@ int32_t qpnp_adc_tm_scale_therm_voltage_pu2_decidegc(struct qpnp_vadc_chip *dev,
  * @result:	The physical measurement temperature on the thermistor.
  */
 int32_t qpnp_adc_tm_scale_voltage_therm_pu2_decidegc(struct qpnp_vadc_chip *dev,
+			const struct qpnp_adc_properties *adc_prop,
+				uint32_t reg, int64_t *result);
+/**
+ * qpnp_adc_tm_scale_therm_voltage_pu2_millidegc() - Performs reverse calibration
+ *		and convert given temperature to voltage on supported
+ *		thermistor channels using 100k pull-up.
+ * @dev:	Structure device for qpnp vadc
+ * @adc_prop:	adc properties of the qpnp adc such as bit resolution,
+ *		reference voltage.
+ * @param:	The input temperature values.
+ */
+int32_t qpnp_adc_tm_scale_therm_voltage_pu2_millidegc(struct qpnp_vadc_chip *dev,
+		const struct qpnp_adc_properties *adc_properties,
+				struct qpnp_adc_tm_config *param);
+/**
+ * qpnp_adc_tm_scale_voltage_therm_pu2_millidegc() - Performs reverse calibration
+ *		and converts the given ADC code to temperature for
+ *		thermistor channels using 100k pull-up.
+ * @dev:	Structure device for qpnp vadc
+ * @adc_prop:	adc properties of the qpnp adc such as bit resolution,
+ *		reference voltage.
+ * @reg:	The input ADC code.
+ * @result:	The physical measurement temperature on the thermistor.
+ */
+int32_t qpnp_adc_tm_scale_voltage_therm_pu2_millidegc(struct qpnp_vadc_chip *dev,
 			const struct qpnp_adc_properties *adc_prop,
 				uint32_t reg, int64_t *result);
 /**
@@ -2024,6 +2095,13 @@ static inline int32_t qpnp_adc_tdkntcg_therm(struct qpnp_vadc_chip *vadc,
 			const struct qpnp_vadc_chan_properties *chan_prop,
 			struct qpnp_vadc_result *chan_rslt)
 { return -ENXIO; }
+static inline int32_t qpnp_adc_tdkntcg_therm_millidegc(
+			struct qpnp_vadc_chip *vadc,
+			int32_t adc_code,
+			const struct qpnp_adc_properties *adc_prop,
+			const struct qpnp_vadc_chan_properties *chan_prop,
+			struct qpnp_vadc_result *chan_rslt)
+{ return -ENXIO; }
 static inline int32_t qpnp_adc_scale_therm_pu1(struct qpnp_vadc_chip *vadc,
 			int32_t adc_code,
 			const struct qpnp_adc_properties *adc_prop,
@@ -2037,6 +2115,12 @@ static inline int32_t qpnp_adc_scale_therm_pu2(struct qpnp_vadc_chip *vadc,
 			struct qpnp_vadc_result *chan_rslt)
 { return -ENXIO; }
 static inline int32_t qpnp_adc_scale_therm_pu2_decidegc(
+			struct qpnp_vadc_chip *dev, int32_t adc_code,
+			const struct qpnp_adc_properties *adc_prop,
+			const struct qpnp_vadc_chan_properties *chan_prop,
+			struct qpnp_vadc_result *chan_rslt)
+{ return -ENXIO; }
+static inline int32_t qpnp_adc_scale_therm_pu2_millidegc(
 			struct qpnp_vadc_chip *dev, int32_t adc_code,
 			const struct qpnp_adc_properties *adc_prop,
 			const struct qpnp_vadc_chan_properties *chan_prop,
@@ -2105,6 +2189,16 @@ static inline int32_t qpnp_adc_tm_scale_therm_voltage_pu2_decidegc(
 				struct qpnp_adc_tm_config *param)
 { return -ENXIO; }
 static inline int32_t qpnp_adc_tm_scale_voltage_therm_pu2_decidegc(
+				struct qpnp_vadc_chip *dev,
+			const struct qpnp_adc_properties *adc_prop,
+			uint32_t reg, int64_t *result)
+{ return -ENXIO; }
+static inline int32_t qpnp_adc_tm_scale_therm_voltage_pu2_millidegc(
+				struct qpnp_vadc_chip *dev,
+			const struct qpnp_adc_properties *adc_properties,
+				struct qpnp_adc_tm_config *param)
+{ return -ENXIO; }
+static inline int32_t qpnp_adc_tm_scale_voltage_therm_pu2_millidegc(
 				struct qpnp_vadc_chip *dev,
 			const struct qpnp_adc_properties *adc_prop,
 			uint32_t reg, int64_t *result)

@@ -5058,7 +5058,11 @@ static void kgsl_core_exit(void)
 static int __init kgsl_core_init(void)
 {
 	int result = 0;
+#ifdef CONFIG_ARCH_SONY_GANGES
+	struct sched_param param = { .sched_priority = 16 };
+#else
 	struct sched_param param = { .sched_priority = 6 };
+#endif
 
 	/* alloc major and minor device numbers */
 	result = alloc_chrdev_region(&kgsl_driver.major, 0, KGSL_DEVICE_MAX,
