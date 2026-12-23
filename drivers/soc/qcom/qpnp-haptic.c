@@ -90,6 +90,8 @@
 #define QPNP_HAP_VMAX_SHIFT		1
 #define QPNP_HAP_VMAX_MIN_MV		116
 #define QPNP_HAP_VMAX_MAX_MV		3596
+/* lowest strength offered to userspace; less may not start the motor */
+#define QPNP_HAP_VTG_MIN_MV		1200
 #define QPNP_HAP_ILIM_MASK		BIT(0)
 #define QPNP_HAP_ILIM_MIN_MV		400
 #define QPNP_HAP_ILIM_MAX_MV		800
@@ -362,6 +364,7 @@ struct qpnp_hap {
 	u32				timeout_ms;
 	u32				time_required_to_generate_back_emf_us;
 	u32				vmax_mv;
+	u32				vtg_max_mv;
 	u32				ilim_ma;
 	u32				sc_deb_cycles;
 	u32				int_pwm_freq_khz;
@@ -1788,6 +1791,51 @@ static ssize_t qpnp_hap_vmax_store(struct device *dev,
 	return count;
 }
 
+/* strength controls for the vibrator HAL, up to the voltage from the DT */
+static ssize_t qpnp_hap_vtg_level_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t count)
+{
+	struct timed_output_dev *timed_dev = dev_get_drvdata(dev);
+	struct qpnp_hap *hap = container_of(timed_dev, struct qpnp_hap,
+					 timed_dev);
+	int data, rc;
+
+	rc = kstrtoint(buf, 10, &data);
+	if (rc)
+		return rc;
+
+	data = clamp_t(int, data, min_t(int, QPNP_HAP_VTG_MIN_MV,
+				hap->vtg_max_mv), hap->vtg_max_mv);
+
+	mutex_lock(&hap->lock);
+	hap->vmax_mv = data;
+	rc = qpnp_hap_vmax_config(hap, data, false);
+	mutex_unlock(&hap->lock);
+
+	return rc ? rc : count;
+}
+
+static ssize_t qpnp_hap_vtg_min_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	struct timed_output_dev *timed_dev = dev_get_drvdata(dev);
+	struct qpnp_hap *hap = container_of(timed_dev, struct qpnp_hap,
+					 timed_dev);
+
+	return snprintf(buf, PAGE_SIZE, "%d\n",
+			min_t(int, QPNP_HAP_VTG_MIN_MV, hap->vtg_max_mv));
+}
+
+static ssize_t qpnp_hap_vtg_max_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	struct timed_output_dev *timed_dev = dev_get_drvdata(dev);
+	struct qpnp_hap *hap = container_of(timed_dev, struct qpnp_hap,
+					 timed_dev);
+
+	return snprintf(buf, PAGE_SIZE, "%d\n", hap->vtg_max_mv);
+}
+
 /* sysfs attributes */
 static struct device_attribute qpnp_hap_attrs[] = {
 	__ATTR(wf_s0, 0664, qpnp_hap_wf_s0_show, qpnp_hap_wf_s0_store),
@@ -1819,6 +1867,9 @@ static struct device_attribute qpnp_hap_attrs[] = {
 		qpnp_hap_override_auto_mode_show,
 		qpnp_hap_override_auto_mode_store),
 	__ATTR(vmax_mv, 0664, qpnp_hap_vmax_show, qpnp_hap_vmax_store),
+	__ATTR(vtg_level, 0644, qpnp_hap_vmax_show, qpnp_hap_vtg_level_store),
+	__ATTR(vtg_min, 0444, qpnp_hap_vtg_min_show, NULL),
+	__ATTR(vtg_max, 0444, qpnp_hap_vtg_max_show, NULL),
 };
 
 static int calculate_lra_code(struct qpnp_hap *hap)
@@ -2845,6 +2896,7 @@ static int qpnp_hap_parse_dt(struct qpnp_hap *hap)
 		pr_err("Unable to read vmax\n");
 		return rc;
 	}
+	hap->vtg_max_mv = min_t(u32, hap->vmax_mv, QPNP_HAP_VMAX_MAX_MV);
 
 	hap->ilim_ma = QPNP_HAP_ILIM_MIN_MV;
 	rc = of_property_read_u32(pdev->dev.of_node, "qcom,ilim-ma", &temp);
