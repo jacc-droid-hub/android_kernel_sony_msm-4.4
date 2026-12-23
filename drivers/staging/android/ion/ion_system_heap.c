@@ -357,7 +357,7 @@ static int ion_system_heap_allocate(struct ion_heap *heap,
 	unsigned int sz;
 	int vmid = get_secure_vmid(buffer->flags);
 	struct device *dev = heap->priv;
-	struct page_info info_onstack[SZ_4K / sizeof(struct page_info)];
+	struct page_info info_onstack[SZ_1K / sizeof(struct page_info)];
 
 	if (ion_heap_is_system_heap_type(buffer->heap->type) &&
 	    is_secure_vmid_valid(vmid)) {
