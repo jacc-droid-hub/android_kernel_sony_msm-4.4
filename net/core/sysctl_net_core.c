@@ -24,6 +24,9 @@
 
 static int zero = 0;
 static int one = 1;
+#ifdef CONFIG_HAVE_EBPF_JIT
+static int two __maybe_unused = 2;
+#endif
 static int min_sndbuf = SOCK_MIN_SNDBUF;
 static int min_rcvbuf = SOCK_MIN_RCVBUF;
 static int max_skb_frags = MAX_SKB_FRAGS;
@@ -300,6 +303,17 @@ static struct ctl_table net_core_table[] = {
 		.extra2		= &one,
 #endif
 	},
+# ifdef CONFIG_HAVE_EBPF_JIT
+	{
+		.procname	= "bpf_jit_harden",
+		.data		= &bpf_jit_harden,
+		.maxlen		= sizeof(int),
+		.mode		= 0600,
+		.proc_handler	= proc_dointvec_minmax,
+		.extra1		= &zero,
+		.extra2		= &two,
+	},
+# endif
 #endif
 	{
 		.procname	= "netdev_tstamp_prequeue",
