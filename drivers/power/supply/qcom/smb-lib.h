@@ -96,6 +96,15 @@ enum print_reason {
 #define JEITA_VOTER			"JEITA_VOTER"
 #define LOW_BATT_EN_VOTER		"LOW_BATT_EN_VOTER"
 #define QNS_VOTER			"QNS_VOTER"
+#define SLOW_CHARGE_VOTER		"SLOW_CHARGE_VOTER"
+
+/* usb_charge_mode, set by the user */
+enum smb_usb_charge_mode {
+	USB_CHARGE_NORMAL = 0,
+	USB_CHARGE_FAST,	/* 850 mA from computer ports that offer 500 */
+	USB_CHARGE_SLOW,	/* 5 V, 475 mA from any source */
+	USB_CHARGE_MODE_MAX,
+};
 #endif
 enum smb_mode {
 	PARALLEL_MASTER = 0,
@@ -406,6 +415,8 @@ struct smb_charger {
 #if defined(CONFIG_SOMC_CHARGER_EXTENSION)
 	int			product_icl_ua;
 	int			high_voltage_icl_ua;
+	int			usb_charge_mode;
+	int			usb_psy_current_ua;
 #endif
 	int			fake_capacity;
 	bool			step_chg_enabled;
@@ -663,6 +674,9 @@ int smblib_get_prop_charge_qnovo_enable(struct smb_charger *chg,
 			       union power_supply_propval *val);
 int smblib_set_prop_pd_current_max(struct smb_charger *chg,
 				const union power_supply_propval *val);
+#if defined(CONFIG_SOMC_CHARGER_EXTENSION)
+int smblib_somc_set_usb_charge_mode(struct smb_charger *chg, int mode);
+#endif
 int smblib_set_prop_sdp_current_max(struct smb_charger *chg,
 				const union power_supply_propval *val);
 int smblib_set_prop_pd_voltage_max(struct smb_charger *chg,
