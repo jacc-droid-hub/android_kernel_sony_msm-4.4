@@ -30,4 +30,8 @@ void mmc_gpio_set_cd_isr(struct mmc_host *host,
 			 irqreturn_t (*isr)(int irq, void *dev_id));
 void mmc_gpiod_request_cd_irq(struct mmc_host *host);
 
+void mmc_gpio_init_uim2(struct mmc_host *host, int gpio);
+void mmc_gpio_update_uim2(struct mmc_host *host);
+void mmc_gpio_disable_uim2(struct mmc_host *host);
+
 #endif
